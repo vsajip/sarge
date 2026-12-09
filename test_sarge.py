@@ -377,6 +377,19 @@ class SargeTest(unittest.TestCase):
                 split = cmd.split()[1:]
                 self.assertEqual(node.command[1:], split)
 
+    def test_parse_error_messages(self):
+        # Regression: consume() passed the expected type as a second ValueError
+        # argument, so str(exception) was the literal tuple and never named the
+        # token that was actually found.
+        cases = (('a |', "consume: expected 'number', got 'end of input'"),
+                 ('| a', "consume: expected 'number', got '|'"),
+                 ('echo ;;', "consume: expected 'number', got ';'"),
+                 ('( a', "consume: expected ')', got 'end of input'"))
+        for cmd, expected in cases:
+            with self.assertRaises(ValueError) as cm:
+                parse_command_line(cmd)
+            self.assertEqual(str(cm.exception), expected, cmd)
+
     def test_parsing_controls(self):
         clp = CommandLineParser()
         gvc = clp.get_valid_controls
