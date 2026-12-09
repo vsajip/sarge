@@ -377,6 +377,15 @@ class SargeTest(unittest.TestCase):
                 split = cmd.split()[1:]
                 self.assertEqual(node.command[1:], split)
 
+    def test_parsing_leading_control_characters(self):
+        # Regression: a command line that starts with a character outside the
+        # word set (e.g. the '[' of a test command) raised AttributeError
+        # because the whitespace-state else branch never set token_type.
+        node = parse_command_line('[ -f setup.cfg ]')
+        self.assertEqual(node.command, ['[', '-f', 'setup.cfg', ']'])
+        for cmd in ('{ echo a; }', '! ls', '~ x', '^ y'):
+            self.assertIsNotNone(parse_command_line(cmd), cmd)
+
     def test_parsing_controls(self):
         clp = CommandLineParser()
         gvc = clp.get_valid_controls
