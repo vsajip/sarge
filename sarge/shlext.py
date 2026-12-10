@@ -93,6 +93,10 @@ class shell_shlex(shlex.shlex):
                     self.state = 'a'
                 else:
                     self.token = nextchar
+                    # The token ends in whitespace state, so nothing later sets
+                    # its type; without this a line starting with such a
+                    # character raised AttributeError.
+                    self.token_type = 'a'
                     if self.token or (self.posix and quoted):
                         break  # emit current token
                     else:  # pragma: no cover
