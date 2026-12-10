@@ -931,11 +931,17 @@ class CommandLineParser(object):
             self.peek = self.next_token()
         return self.peek[0]
 
+    def raise_expected(self, tt):
+        found = self.token[1]
+        if not found:
+            found = 'end of input'
+        raise ValueError('consume: expected %r, got %r' % (tt, found))
+
     def consume(self, tt):
         self.token = self.peek
         self.peek = self.next_token()
         if self.token[0] != tt:
-            raise ValueError('consume: expected %r', tt)
+            self.raise_expected(tt)
 
     def parse(self, source, posix=None):
         self.source = source
